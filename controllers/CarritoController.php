@@ -30,34 +30,30 @@ class CarritoController {
         $this->user = new User();
     }
 
-    /** ==========================================
-     *  OBTENER CARRITO
-     *  ========================================== */
-    // Este método recibe un token, valida su autenticidad y devuelve los productos del carrito del usuario.
-    public function obtener(string $token): void {
+   public function obtener(string $token): void {
 
-        // Se busca el usuario correspondiente al token.
-        // Si el token es inválido o expiró, este método devuelve null/false.
-        $u = $this->user->findByToken($token);
+    $u = $this->user->findByToken($token);
 
-        // Si no se encontró usuario válido, se retorna un error 403 y se interrumpe la ejecución.
-        if (!$u) { 
-            Response::json(['mensaje' => 'No autorizado'], 403); 
-            return; 
-        }
-
-        // Llama al modelo Carrito para obtener todos los ítems del usuario autenticado.
-        $items = $this->carrito->obtener((int)$u['id']);
-
-        // Retorna los ítems como JSON con código 200.
-        Response::json($items);
+    if (!$u) { 
+        Response::json(['mensaje' => 'No autorizado'], 403); 
+        return; 
     }
+
+    $items = $this->carrito->obtener((int)$u['id']);
+
+    Response::json([
+        'success' => true,
+        'carrito' => $items
+    ], 200);
+}
+
 
     /** ==========================================
      *  AGREGAR PRODUCTO
      *  ========================================== */
     // Agrega un nuevo producto al carrito del usuario.
     public function agregar(string $token, array $data): void {
+        
 
         // Valida el token del usuario.
         $u = $this->user->findByToken($token);
